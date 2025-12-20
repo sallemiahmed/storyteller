@@ -6,7 +6,9 @@ Transform raw sports match events into engaging Instagram Stories-style experien
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat&logo=node.js&logoColor=white)
 ![FFmpeg](https://img.shields.io/badge/FFmpeg-007808?style=flat&logo=ffmpeg&logoColor=white)
 
-**Live Demo:** [https://storyteller-lovat.vercel.app/](https://storyteller-lovat.vercel.app/)
+**Live Demo (Static):** [https://storyteller-lovat.vercel.app/](https://storyteller-lovat.vercel.app/)
+
+**Full Server (Video Generation):** [https://storyteller-production-ee32.up.railway.app/](https://storyteller-production-ee32.up.railway.app/)
 
 ## Deploy to Railway
 
