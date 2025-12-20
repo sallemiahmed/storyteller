@@ -1,12 +1,20 @@
 {
   "version": 2,
+  "framework": null,
+  "installCommand": "echo 'No install needed'",
+  "buildCommand": "echo 'No build needed'",
+  "outputDirectory": ".",
   "public": true,
   "cleanUrls": true,
+  "trailingSlash": false,
   "rewrites": [
     { "source": "/", "destination": "/storyteller-mid-level-developer-hiring-task-main/preview/index.html" },
     { "source": "/generate", "destination": "/storyteller-mid-level-developer-hiring-task-main/preview/generate.html" },
     { "source": "/kenburns", "destination": "/storyteller-mid-level-developer-hiring-task-main/preview/index-kenburns.html" },
-    { "source": "/viewer", "destination": "/storyteller-mid-level-developer-hiring-task-main/preview/viewer.html" }
+    { "source": "/viewer", "destination": "/storyteller-mid-level-developer-hiring-task-main/preview/viewer.html" },
+    { "source": "/assets/:path*", "destination": "/storyteller-mid-level-developer-hiring-task-main/assets/:path*" },
+    { "source": "/out/:path*", "destination": "/storyteller-mid-level-developer-hiring-task-main/out/:path*" },
+    { "source": "/preview/:path*", "destination": "/storyteller-mid-level-developer-hiring-task-main/preview/:path*" }
   ],
   "headers": [
     {
