@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "name": "storyteller",
+  "buildCommand": "cd storyteller-mid-level-developer-hiring-task-main && npm install && npm run build",
+  "outputDirectory": "storyteller-mid-level-developer-hiring-task-main",
+  "public": true,
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/", "destination": "/preview/index.html" },
+    { "source": "/generate", "destination": "/preview/generate.html" },
+    { "source": "/kenburns", "destination": "/preview/index-kenburns.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    }
+  ]
+}
