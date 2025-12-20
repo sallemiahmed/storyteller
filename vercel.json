@@ -2,6 +2,10 @@
   "version": 2,
   "builds": [
     {
+      "src": "api/**/*.js",
+      "use": "@vercel/node"
+    },
+    {
       "src": "storyteller-mid-level-developer-hiring-task-main/preview/**",
       "use": "@vercel/static"
     },
@@ -15,6 +19,8 @@
     }
   ],
   "routes": [
+    { "src": "/api/generate", "dest": "/api/generate.js" },
+    { "src": "/api/story", "dest": "/api/story.js" },
     { "src": "/", "dest": "/storyteller-mid-level-developer-hiring-task-main/preview/generate.html" },
     { "src": "/story", "dest": "/storyteller-mid-level-developer-hiring-task-main/preview/index.html" },
     { "src": "/kenburns", "dest": "/storyteller-mid-level-developer-hiring-task-main/preview/index-kenburns.html" },
