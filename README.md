@@ -8,6 +8,20 @@ Transform raw sports match events into engaging Instagram Stories-style experien
 
 **Live Demo:** [https://storyteller-lovat.vercel.app/](https://storyteller-lovat.vercel.app/)
 
+## Deploy to Railway
+
+[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/template/new?template=https://github.com/sallemiahmed/storyteller)
+
+1. Click the button above or go to [railway.app](https://railway.app)
+2. Connect your GitHub account
+3. Deploy from this repository
+4. Add environment variables:
+   - `GEMINI_API_KEY` - For AI commentary
+   - `ELEVENLABS_API_KEY` - For voice synthesis
+   - `ELEVENLABS_VOICE_ID` - (optional)
+
+Railway provides full Docker support with FFmpeg and Puppeteer for video generation.
+
 ## Quick Start
 
 ```bash

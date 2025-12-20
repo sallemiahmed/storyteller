@@ -1,0 +1,62 @@
+{
+  "pack_id": "6lqto88nzncqhvtv45a0rmcyc",
+  "story_id": "6lqto88nzncqhvtv45a0rmcyc",
+  "title": "Celtic vs Kilmarnock - Highlights",
+  "source": "Storyteller Match Events Generator",
+  "created_at": "2025-12-17T21:13:34.801Z",
+  "metrics": {
+    "total_goals": 4,
+    "final_score": {
+      "home": 4,
+      "away": 0
+    },
+    "total_pages": 7
+  },
+  "pages": [
+    {
+      "type": "cover",
+      "headline": "Celtic 4 - 0 Kilmarnock",
+      "subheadline": "Dominant performance as Celtic cruise to victory",
+      "image": "assets/21521989.jpg"
+    },
+    {
+      "type": "highlight",
+      "minute": 92,
+      "headline": "⚽ Celtic 4, Kilmarnock 0. Arne Engels",
+      "caption": "Goal! Celtic 4, Kilmarnock 0. Arne Engels (Celtic) converts the penalty with a right footed shot to the bottom left corner.",
+      "image": "assets/21521990.jpg",
+      "explanation": "Penalty converted"
+    },
+    {
+      "type": "highlight",
+      "minute": 84,
+      "headline": "⚽ Celtic 3, Kilmarnock 0. Daizen Maeda",
+      "caption": "Goal! Celtic 3, Kilmarnock 0. Daizen Maeda (Celtic) right footed shot from the right side of the box to the bottom right corner. Assisted by Arne Engels with a through ball.",
+      "image": "assets/21522003.jpg"
+    },
+    {
+      "type": "highlight",
+      "minute": 50,
+      "headline": "⚽ Celtic 2, Kilmarnock 0. Kieran Tierney",
+      "caption": "Goal! Celtic 2, Kilmarnock 0. Kieran Tierney (Celtic) left footed shot from outside the box to the bottom right corner. Assisted by Liam Scales.",
+      "image": "assets/21522014.jpg"
+    },
+    {
+      "type": "highlight",
+      "minute": 9,
+      "headline": "⚽ Celtic 1, Kilmarnock 0. Johnny Kenny",
+      "caption": "Goal! Celtic 1, Kilmarnock 0. Johnny Kenny (Celtic) left footed shot from very close range to the bottom left corner. Assisted by Reo Hatate.",
+      "image": "assets/21522057.jpg"
+    },
+    {
+      "type": "info",
+      "headline": "Match Stats",
+      "body": "📊 Match Statistics\n\nFinal Score: Celtic 4 - 0 Kilmarnock\n\nTotal Shots: 23\nCorners: 15\nFouls: 17\nOffsides: 3"
+    },
+    {
+      "type": "info",
+      "headline": "Disciplinary",
+      "body": "79' 🟨 Greg Kiltie (Kilmarnock)\n76' 🟨 Daizen Maeda (Celtic)\n70' 🟨 Callum McGregor (Celtic)\n62' 🟨 Brad Lyons (Kilmarnock)"
+    }
+  ]
+}
