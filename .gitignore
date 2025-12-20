@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Generated files
+out/
+*.mp4
+storyteller-mid-level-developer-hiring-task-main/out/
+storyteller-mid-level-developer-hiring-task-main/dist/
+storyteller-mid-level-developer-hiring-task-main/node_modules/
+
+# Environment variables
+.env
+*.env.local
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+nul
+
+# Temporary files
+*.log
+temp_*/
+
+# Claude settings (optional, can include if needed)
+# .claude/

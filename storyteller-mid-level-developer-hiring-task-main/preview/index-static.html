@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Storyteller - Match Highlights</title>
+  <style>
+    /* Reset & Base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-dark: #1a1a2e;
+      --bg-gradient-1: #16213e;
+      --bg-gradient-2: #0f3460;
+      --accent: #e94560;
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.8);
+      --progress-bg: rgba(255, 255, 255, 0.3);
+      --progress-fill: #ffffff;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Story Container */
+    .story-container {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      height: 100vh;
+      max-height: 750px;
+      background: linear-gradient(180deg, var(--bg-gradient-1), var(--bg-gradient-2));
+      overflow: hidden;
+      border-radius: 12px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Progress Bars */
+    .progress-container {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      gap: 4px;
+      z-index: 100;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 3px;
+      background: var(--progress-bg);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--progress-fill);
+      border-radius: 2px;
+      transition: width 0.1s linear;
+    }
+
+    .progress-bar.completed .progress-fill {
+      width: 100%;
+    }
+
+    .progress-bar.active .progress-fill {
+      animation: progress 5s linear forwards;
+    }
+
+    @keyframes progress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    /* Page Content */
+    .page {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 24px 40px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .page.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Page Background Image */
+    .page-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+    }
+
+    .page-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.4) 0%,
+        rgba(0, 0, 0, 0.2) 30%,
+        rgba(0, 0, 0, 0.2) 70%,
+        rgba(0, 0, 0, 0.7) 100%
+      );
+    }
+
+    /* Cover Page Styles */
+    .page-cover {
+      text-align: center;
+      background: transparent;
+    }
+
+    .page-cover .headline {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+      margin-bottom: 16px;
+      animation: slideUp 0.5s ease-out;
+      position: relative;
+      z-index: 2;
+    }
+
+    .page-cover .subheadline {
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+      animation: slideUp 0.5s ease-out 0.1s both;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Highlight Page Styles */
+    .page-highlight {
+      text-align: center;
+      z-index: 2;
+    }
+
+    .minute-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      animation: pop 0.4s ease-out;
+      position: relative;
+      z-index: 2;
+    }
+
+    .page-highlight .headline {
+      font-size: 1.8rem;
+      font-weight: 700;
+      line-height: 1.3;
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+      margin-bottom: 16px;
+      animation: slideUp 0.5s ease-out;
+      position: relative;
+      z-index: 2;
+    }
+
+    .page-highlight .caption {
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.5);
+      max-width: 340px;
+      animation: slideUp 0.5s ease-out 0.1s both;
+      position: relative;
+      z-index: 2;
+    }
+
+    .explanation-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      color: white;
+      font-size: 0.85rem;
+      padding: 8px 16px;
+      border-radius: 8px;
+      margin-top: 20px;
+      animation: slideUp 0.5s ease-out 0.2s both;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Info Page Styles */
+    .page-info {
+      text-align: center;
+      background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
+    }
+
+    .page-info .headline {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      animation: slideUp 0.5s ease-out;
+    }
+
+    .page-info .body {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: var(--text-secondary);
+      white-space: pre-line;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 24px;
+      border-radius: 12px;
+      max-width: 340px;
+      animation: slideUp 0.5s ease-out 0.1s both;
+    }
+
+    /* Navigation Zones */
+    .nav-zones {
+      position: absolute;
+      top: 40px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      z-index: 50;
+    }
+
+    .nav-zone {
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .nav-zone:active {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Animations */
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pop {
+      0% {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Loading State */
+    .loading {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      text-align: center;
+    }
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--progress-bg);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error {
+      color: var(--accent);
+      text-align: center;
+      padding: 40px;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .story-container {
+        max-height: 100vh;
+        border-radius: 0;
+      }
+
+      .page-cover .headline {
+        font-size: 2rem;
+      }
+
+      .page-highlight .headline {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="story-container" id="storyContainer">
+    <div class="loading" id="loading">
+      <div class="loading-spinner"></div>
+      <p>Loading story...</p>
+    </div>
+  </div>
+
+  <script>
+    // Story Viewer
+    class StoryViewer {
+      constructor(container) {
+        this.container = container;
+        this.pages = [];
+        this.currentIndex = 0;
+        this.autoAdvanceTimer = null;
+        this.autoAdvanceDelay = 5000; // 5 seconds
+        this.isPaused = false;
+      }
+
+      async init() {
+        try {
+          const story = await this.loadStory();
+          this.pages = story.pages;
+          this.render();
+          this.bindEvents();
+          this.showPage(0);
+        } catch (error) {
+          this.showError(error.message);
+        }
+      }
+
+      async loadStory() {
+        const response = await fetch('../out/story.json');
+        if (!response.ok) {
+          throw new Error('Story not found. Run "npm start" to generate it.');
+        }
+        return response.json();
+      }
+
+      render() {
+        // Clear loading
+        this.container.innerHTML = '';
+
+        // Progress bars
+        const progressContainer = document.createElement('div');
+        progressContainer.className = 'progress-container';
+        this.pages.forEach((_, i) => {
+          const bar = document.createElement('div');
+          bar.className = 'progress-bar';
+          bar.innerHTML = '<div class="progress-fill"></div>';
+          progressContainer.appendChild(bar);
+        });
+        this.container.appendChild(progressContainer);
+
+        // Pages
+        this.pages.forEach((page, i) => {
+          const pageEl = this.createPageElement(page, i);
+          this.container.appendChild(pageEl);
+        });
+
+        // Navigation zones
+        const navZones = document.createElement('div');
+        navZones.className = 'nav-zones';
+        navZones.innerHTML = `
+          <div class="nav-zone" id="navPrev"></div>
+          <div class="nav-zone" id="navNext"></div>
+        `;
+        this.container.appendChild(navZones);
+      }
+
+      createPageElement(page, index) {
+        const el = document.createElement('div');
+        el.className = `page page-${page.type}`;
+        el.dataset.index = index;
+
+        if (page.type === 'cover') {
+          el.innerHTML = `
+            ${page.image ? `<img class="page-bg" src="../${page.image}" alt="">` : ''}
+            <div class="page-overlay"></div>
+            <h1 class="headline">${page.headline}</h1>
+            ${page.subheadline ? `<p class="subheadline">${page.subheadline}</p>` : ''}
+          `;
+        } else if (page.type === 'highlight') {
+          el.innerHTML = `
+            ${page.image ? `<img class="page-bg" src="../${page.image}" alt="">` : ''}
+            <div class="page-overlay"></div>
+            <span class="minute-badge">${page.minute}'</span>
+            <h2 class="headline">${page.headline}</h2>
+            <p class="caption">${page.caption}</p>
+            ${page.explanation ? `<span class="explanation-badge">${page.explanation}</span>` : ''}
+          `;
+        } else if (page.type === 'info') {
+          el.innerHTML = `
+            <h2 class="headline">${page.headline}</h2>
+            ${page.body ? `<div class="body">${page.body}</div>` : ''}
+          `;
+        }
+
+        return el;
+      }
+
+      bindEvents() {
+        // Click/tap navigation
+        document.getElementById('navPrev').addEventListener('click', () => this.prev());
+        document.getElementById('navNext').addEventListener('click', () => this.next());
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft') this.prev();
+          if (e.key === 'ArrowRight') this.next();
+          if (e.key === ' ') {
+            e.preventDefault();
+            this.togglePause();
+          }
+        });
+
+        // Touch support
+        let touchStartX = 0;
+        this.container.addEventListener('touchstart', (e) => {
+          touchStartX = e.touches[0].clientX;
+        }, { passive: true });
+
+        this.container.addEventListener('touchend', (e) => {
+          const touchEndX = e.changedTouches[0].clientX;
+          const diff = touchStartX - touchEndX;
+          if (Math.abs(diff) > 50) {
+            if (diff > 0) this.next();
+            else this.prev();
+          }
+        }, { passive: true });
+
+        // Pause on hold
+        this.container.addEventListener('mousedown', () => this.pause());
+        this.container.addEventListener('mouseup', () => this.resume());
+        this.container.addEventListener('mouseleave', () => this.resume());
+      }
+
+      showPage(index) {
+        if (index < 0 || index >= this.pages.length) return;
+
+        // Update current index
+        this.currentIndex = index;
+
+        // Update pages
+        const pageEls = this.container.querySelectorAll('.page');
+        pageEls.forEach((el, i) => {
+          el.classList.toggle('active', i === index);
+        });
+
+        // Update progress bars
+        const bars = this.container.querySelectorAll('.progress-bar');
+        bars.forEach((bar, i) => {
+          bar.classList.remove('active', 'completed');
+          if (i < index) {
+            bar.classList.add('completed');
+          } else if (i === index) {
+            bar.classList.add('active');
+          }
+        });
+
+        // Start auto-advance timer
+        this.startAutoAdvance();
+      }
+
+      next() {
+        if (this.currentIndex < this.pages.length - 1) {
+          this.showPage(this.currentIndex + 1);
+        } else {
+          // Restart from beginning
+          this.showPage(0);
+        }
+      }
+
+      prev() {
+        if (this.currentIndex > 0) {
+          this.showPage(this.currentIndex - 1);
+        }
+      }
+
+      startAutoAdvance() {
+        this.stopAutoAdvance();
+        if (!this.isPaused) {
+          this.autoAdvanceTimer = setTimeout(() => {
+            this.next();
+          }, this.autoAdvanceDelay);
+        }
+      }
+
+      stopAutoAdvance() {
+        if (this.autoAdvanceTimer) {
+          clearTimeout(this.autoAdvanceTimer);
+          this.autoAdvanceTimer = null;
+        }
+      }
+
+      pause() {
+        this.isPaused = true;
+        this.stopAutoAdvance();
+        const activeBar = this.container.querySelector('.progress-bar.active');
+        if (activeBar) {
+          activeBar.style.animationPlayState = 'paused';
+        }
+      }
+
+      resume() {
+        this.isPaused = false;
+        const activeBar = this.container.querySelector('.progress-bar.active');
+        if (activeBar) {
+          activeBar.style.animationPlayState = 'running';
+        }
+        this.startAutoAdvance();
+      }
+
+      togglePause() {
+        if (this.isPaused) {
+          this.resume();
+        } else {
+          this.pause();
+        }
+      }
+
+      showError(message) {
+        this.container.innerHTML = `
+          <div class="error">
+            <h2>Error</h2>
+            <p>${message}</p>
+          </div>
+        `;
+      }
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.getElementById('storyContainer');
+      const viewer = new StoryViewer(container);
+      viewer.init();
+    });
+  </script>
+</body>
+</html>

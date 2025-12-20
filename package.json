@@ -1,0 +1,25 @@
+{
+  "name": "storyteller",
+  "version": "1.0.0",
+  "description": "Storyteller - Match highlights to Stories generator",
+  "scripts": {
+    "build": "cd storyteller-mid-level-developer-hiring-task-main && npm run build",
+    "start": "cd storyteller-mid-level-developer-hiring-task-main && npm run start",
+    "dev": "cd storyteller-mid-level-developer-hiring-task-main && npm run dev",
+    "validate": "cd storyteller-mid-level-developer-hiring-task-main && npm run validate",
+    "video": "cd storyteller-mid-level-developer-hiring-task-main && npm run video",
+    "images": "cd storyteller-mid-level-developer-hiring-task-main && npm run images",
+    "video:narrated": "cd storyteller-mid-level-developer-hiring-task-main && npm run video:narrated",
+    "all": "cd storyteller-mid-level-developer-hiring-task-main && npm run all",
+    "server": "node setup.js",
+    "serve": "cd storyteller-mid-level-developer-hiring-task-main && npm run serve",
+    "install:deps": "cd storyteller-mid-level-developer-hiring-task-main && npm install"
+  },
+  "keywords": [
+    "storyteller",
+    "sports",
+    "highlights"
+  ],
+  "author": "",
+  "license": "ISC"
+}

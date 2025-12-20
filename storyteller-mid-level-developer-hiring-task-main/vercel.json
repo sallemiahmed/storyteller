@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "name": "storyteller-demo",
+  "buildCommand": "npm run build",
+  "outputDirectory": ".",
+  "public": true,
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/", "destination": "/preview/generate.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600" }
+      ]
+    }
+  ]
+}

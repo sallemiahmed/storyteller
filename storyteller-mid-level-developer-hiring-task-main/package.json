@@ -1,0 +1,46 @@
+{
+  "name": "storyteller-generator",
+  "version": "1.0.0",
+  "description": "Match highlights to Stories generator",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "npm run build && node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "validate": "node dist/validate.js",
+    "video": "npm run build && node dist/video-generator.js",
+    "images": "npm run build && node dist/image-generator.js",
+    "video:narrated": "npm run build && node dist/narrated-video-generator.js",
+    "all": "npm run start && npm run video && npm run images",
+    "server": "npm run build && node dist/server.js",
+    "serve": "npx http-server . -p 8080 -c-1"
+  },
+  "keywords": [
+    "storyteller",
+    "sports",
+    "highlights"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^20.10.0",
+    "@types/ws": "^8.18.1",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "ajv": "^8.12.0",
+    "ajv-formats": "^2.1.1",
+    "canvas": "^3.2.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "multer": "^2.0.2",
+    "puppeteer": "^24.33.1",
+    "ws": "^8.18.3"
+  }
+}

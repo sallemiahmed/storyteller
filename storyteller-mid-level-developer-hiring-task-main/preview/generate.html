@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Storyteller - Upload & Generate</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root { --bg-dark: #0a0a0f; --bg-card: #12121a; --accent: #e94560; --success: #4ade80; --warning: #fbbf24; --text-primary: #ffffff; --text-secondary: rgba(255, 255, 255, 0.7); --border: rgba(255, 255, 255, 0.1); }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-dark); color: var(--text-primary); min-height: 100vh; line-height: 1.6; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 40px 20px; }
+    .header { text-align: center; padding: 40px 20px; background: linear-gradient(180deg, rgba(233, 69, 96, 0.1) 0%, transparent 100%); margin-bottom: 40px; }
+    .logo { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 3px; color: var(--accent); margin-bottom: 16px; }
+    h1 { font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, #fff 0%, #e94560 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .subtitle { color: var(--text-secondary); font-size: 1.1rem; margin-top: 16px; }
+    .main-grid { display: grid; grid-template-columns: 380px 1fr; gap: 40px; }
+    @media (max-width: 1100px) { .main-grid { grid-template-columns: 1fr; } }
+    .card { background: var(--bg-card); border-radius: 20px; padding: 24px; border: 1px solid var(--border); }
+    .card h2 { font-size: 1.3rem; margin-bottom: 20px; }
+    .option-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab-btn { flex: 1; padding: 12px; border: 1px solid var(--border); background: transparent; color: var(--text-secondary); border-radius: 8px; cursor: pointer; font-size: 0.9rem; }
+    .tab-btn:hover { border-color: var(--accent); }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .upload-zone { border: 2px dashed var(--border); border-radius: 12px; padding: 30px; text-align: center; cursor: pointer; }
+    .upload-zone:hover { border-color: var(--accent); background: rgba(233, 69, 96, 0.1); }
+    .upload-zone.has-file { border-color: var(--success); background: rgba(74, 222, 128, 0.1); }
+    .upload-zone.has-error { border-color: var(--accent); }
+    .upload-icon { font-size: 2.5rem; margin-bottom: 12px; }
+    .upload-text { color: var(--text-secondary); font-size: 0.9rem; }
+    #fileInput { display: none; }
+    .file-info { margin-top: 16px; padding: 12px; background: rgba(255, 255, 255, 0.05); border-radius: 8px; font-size: 0.85rem; }
+    .validation-error { margin-top: 16px; padding: 12px; background: rgba(233, 69, 96, 0.15); border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); display: flex; gap: 10px; align-items: center; }
+    .format-info { margin-top: 16px; font-size: 0.8rem; }
+    .format-info details { background: rgba(255, 255, 255, 0.03); border-radius: 8px; padding: 10px; border: 1px solid var(--border); }
+    .format-info summary { cursor: pointer; color: var(--text-secondary); }
+    .format-info pre { background: rgba(0, 0, 0, 0.3); padding: 10px; border-radius: 6px; margin: 10px 0; font-size: 0.75rem; color: var(--success); white-space: pre-wrap; word-break: break-word; overflow-x: auto; }
+    .sample-files { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .sample-btns { display: flex; gap: 10px; }
+    .sample-btn { flex: 1; padding: 10px 12px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05); color: var(--text-primary); border-radius: 8px; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+    .sample-btn:hover { border-color: var(--accent); background: rgba(233, 69, 96, 0.1); }
+    .current-data-info { padding: 16px; background: rgba(255, 255, 255, 0.03); border-radius: 12px; border: 1px solid var(--border); }
+    .current-data-info h3 { margin: 10px 0; font-size: 1rem; }
+    .json-preview { background: rgba(0, 0, 0, 0.3); border-radius: 8px; padding: 12px; max-height: 400px; overflow: auto; font-family: monospace; font-size: 0.7rem; color: var(--success); white-space: pre; }
+    #currentDataStatus { padding: 10px; background: rgba(255, 255, 255, 0.05); border-radius: 6px; font-size: 0.9rem; margin-bottom: 12px; }
+    #currentDataStatus.ready { color: var(--success); background: rgba(74, 222, 128, 0.1); }
+    #currentDataStatus.no-data { color: var(--warning); background: rgba(251, 191, 36, 0.1); }
+    .generate-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+    .upload-btn { width: 100%; background: var(--accent); color: white; border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .upload-btn:hover { opacity: 0.9; }
+    .upload-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .progress-section { margin-top: 16px; }
+    .progress-bar-container { background: rgba(255, 255, 255, 0.1); border-radius: 10px; height: 8px; overflow: hidden; margin-bottom: 8px; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), #f472b6); width: 0%; transition: width 0.3s; }
+    .progress-text { text-align: center; color: var(--text-secondary); font-size: 0.8rem; }
+    .log-container { background: rgba(0, 0, 0, 0.3); border-radius: 8px; padding: 12px; height: 100px; overflow-y: auto; font-family: monospace; font-size: 0.7rem; margin-top: 16px; }
+    .log-entry { padding: 2px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+    .log-entry.success { color: var(--success); }
+    .log-entry.error { color: var(--accent); }
+    .log-entry.warning { color: var(--warning); }
+    .status { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; margin-bottom: 16px; }
+    .status.connected { background: rgba(74, 222, 128, 0.2); color: var(--success); }
+    .status.disconnected { background: rgba(233, 69, 96, 0.2); color: var(--accent); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .accordion { display: flex; flex-direction: column; gap: 16px; }
+    .accordion-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+    .accordion-item:hover { border-color: rgba(255, 255, 255, 0.2); }
+    .accordion-item.ready { border-color: var(--success); }
+    .accordion-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; cursor: pointer; }
+    .accordion-header:hover { background: rgba(255, 255, 255, 0.03); }
+    .accordion-title { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 1.1rem; }
+    .accordion-title .icon { font-size: 1.5rem; }
+    .accordion-title .badge { font-size: 0.7rem; padding: 4px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.1); color: var(--text-secondary); }
+    .accordion-title .badge.ready { background: var(--success); color: #000; }
+    .accordion-arrow { font-size: 0.8rem; color: var(--text-secondary); transition: transform 0.3s; }
+    .accordion-item.open .accordion-arrow { transform: rotate(180deg); }
+    .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+    .accordion-item.open .accordion-content { max-height: 800px; }
+    .accordion-inner { padding: 0 24px 24px; }
+    .viewer-card { display: flex; flex-direction: column; align-items: center; }
+    .viewer-label { text-align: center; margin-bottom: 16px; }
+    .viewer-label h3 { font-size: 1.1rem; margin-bottom: 4px; }
+    .viewer-label span { font-size: 0.85rem; color: var(--text-secondary); }
+    .viewer-frame { width: 320px; height: 570px; border-radius: 12px; overflow: hidden; border: 2px solid var(--border); background: #000; }
+    .viewer-frame iframe { width: 100%; height: 100%; border: none; }
+    .viewer-frame video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+    .video-frame { display: flex; align-items: center; justify-content: center; }
+    .image-frame { position: relative; }
+    .image-frame img { width: 100%; height: calc(100% - 50px); object-fit: contain; background: #000; }
+    .image-nav { position: absolute; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 20px; padding: 12px; background: rgba(0, 0, 0, 0.8); }
+    .nav-btn { background: var(--accent); color: white; border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 14px; cursor: pointer; }
+    .nav-btn:hover { opacity: 0.8; }
+    .image-counter { font-size: 0.9rem; color: white; min-width: 50px; text-align: center; }
+    .controls { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+    .control-btn { background: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .control-btn:hover { opacity: 0.9; }
+    .control-btn.secondary { background: transparent; border: 1px solid var(--border); }
+    .control-btn.disabled { opacity: 0.3; pointer-events: none; }
+    .placeholder { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: var(--text-secondary); text-align: center; padding: 20px; }
+    .links { display: flex; gap: 16px; justify-content: center; margin-top: 40px; }
+    .links a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+    @media (max-width: 768px) { .viewer-frame { width: 280px; height: 500px; } h1 { font-size: 1.8rem; } }
+    /* Features Section */
+    .features-section { padding: 60px 20px; background: linear-gradient(180deg, transparent 0%, rgba(233, 69, 96, 0.05) 100%); }
+    .features-section h2 { text-align: center; font-size: 1.8rem; margin-bottom: 40px; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; max-width: 1000px; margin: 0 auto; }
+    .feature-card { background: var(--bg-card); border-radius: 12px; padding: 24px; border: 1px solid var(--border); }
+    .feature-icon { font-size: 2rem; margin-bottom: 12px; }
+    .feature-card h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--accent); }
+    .feature-card p { color: var(--text-secondary); font-size: 0.9rem; }
+    /* Tech Stack */
+    .tech-section { padding: 60px 20px; text-align: center; }
+    .tech-section h2 { font-size: 1.5rem; margin-bottom: 30px; }
+    .tech-badges { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .tech-badge { background: var(--bg-card); border: 1px solid var(--border); padding: 12px 24px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; }
+    .tech-badge.highlight { background: var(--accent); border-color: var(--accent); }
+    /* Footer */
+    .footer { text-align: center; padding: 40px 20px; border-top: 1px solid var(--border); }
+    .footer p { color: var(--text-secondary); font-size: 0.9rem; }
+    .footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="header"><div class="logo">Storyteller Generator</div><h1>Story Generator</h1><p class="subtitle">Generate stories from match events</p></header>
+  <div class="container"><div class="main-grid">
+    <div class="card">
+      <h2>Data Source</h2>
+      <div class="status disconnected" id="status"><span class="status-dot"></span><span id="statusText">Connecting...</span></div>
+      <div class="option-tabs"><button class="tab-btn active" id="tabCurrent">Current Data</button></div>
+      <div class="tab-content active" id="contentCurrent"><div class="current-data-info"><div id="currentDataStatus">Checking...</div><h3>📂 Current JSON Data</h3><div class="json-preview" id="jsonPreview">Loading...</div></div></div>
+      <div class="generate-section"><button class="upload-btn" id="generateBtn" disabled><span id="btnText">Generate All</span><div class="spinner" id="btnSpinner" style="display: none;"></div></button><div class="progress-section" id="progressSection" style="display: none;"><div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div><p class="progress-text" id="progressText">Starting...</p></div></div>
+      <div class="log-container" id="logContainer"><div class="log-entry">Ready to generate...</div></div>
+    </div>
+    <div>
+      <div class="accordion">
+        <div class="accordion-item" id="accStatic"><div class="accordion-header" onclick="toggleAccordion('accStatic')"><div class="accordion-title"><span class="icon">📱</span><span>Static Preview</span><span class="badge" id="badgeStatic">Pending</span></div><span class="accordion-arrow">▼</span></div><div class="accordion-content"><div class="accordion-inner"><div class="viewer-card"><div class="viewer-label"><h3>Static Version</h3><span>Clean, simple presentation</span></div><div class="viewer-frame"><iframe src="index.html" id="previewStatic"></iframe></div><div class="controls"><a href="index.html" target="_blank" class="control-btn">Open Fullscreen</a><a href="/out/story.json" target="_blank" class="control-btn secondary disabled" id="linkStory">View JSON</a></div></div></div></div></div>
+        <div class="accordion-item ready" id="accKenBurns"><div class="accordion-header" onclick="toggleAccordion('accKenBurns')"><div class="accordion-title"><span class="icon">🎞️</span><span>Ken Burns Edition</span><span class="badge ready" id="badgeKenBurns">Ready</span></div><span class="accordion-arrow">▼</span></div><div class="accordion-content"><div class="accordion-inner"><div class="viewer-card"><div class="viewer-label"><h3>Ken Burns Effect</h3><span>Dynamic zoom & pan animations</span></div><div class="viewer-frame"><iframe src="index-kenburns.html" id="previewKenBurns"></iframe></div><div class="controls"><a href="index-kenburns.html" target="_blank" class="control-btn" id="linkKenBurns">Open Fullscreen</a></div></div></div></div></div>
+        <div class="accordion-item" id="accImages"><div class="accordion-header" onclick="toggleAccordion('accImages')"><div class="accordion-title"><span class="icon">🖼️</span><span>Image Export</span><span class="badge" id="badgeImages">Pending</span></div><span class="accordion-arrow">▼</span></div><div class="accordion-content"><div class="accordion-inner"><div class="viewer-card"><div class="viewer-label"><h3>Puppeteer Generated PNGs</h3><span>High-quality screenshots</span></div><div class="viewer-frame image-frame" id="imageViewer"><img id="currentImage" src="../out/images/page-01-cover.png" alt="Story Page"><div class="image-nav"><button class="nav-btn" id="prevImage">◀</button><span class="image-counter" id="imageCounter">1 / 7</span><button class="nav-btn" id="nextImage">▶</button></div></div><div class="controls"><a href="/out/images/" target="_blank" class="control-btn disabled" id="linkImages">View All Images</a></div></div></div></div></div>
+        <div class="accordion-item" id="accVideo"><div class="accordion-header" onclick="toggleAccordion('accVideo')"><div class="accordion-title"><span class="icon">🎬</span><span>Video Export</span><span class="badge" id="badgeVideo">Pending</span></div><span class="accordion-arrow">▼</span></div><div class="accordion-content"><div class="accordion-inner"><div class="viewer-card"><div class="viewer-label"><h3>FFmpeg Generated MP4</h3><span>Shareable video format</span></div><div class="viewer-frame video-frame"><video id="videoPlayer" controls style="display: none;"></video><div class="placeholder" id="videoPlaceholder">Generate to see video...</div></div><div class="controls"><a href="/out/story.mp4" download class="control-btn disabled" id="linkVideo">Download MP4</a></div></div></div></div></div>
+        <div class="accordion-item" id="accNarrated"><div class="accordion-header" onclick="toggleAccordion('accNarrated')"><div class="accordion-title"><span class="icon">🎙️</span><span>Narrated Video</span><span class="badge" id="badgeNarrated">Pending</span></div><span class="accordion-arrow">▼</span></div><div class="accordion-content"><div class="accordion-inner"><div class="viewer-card"><div class="viewer-label"><h3>Gemini AI + ElevenLabs TTS</h3><span>AI-generated commentary</span></div><div class="viewer-frame video-frame"><video id="narratedPlayer" controls style="display: none;"></video><div class="placeholder" id="narratedPlaceholder">Generate to see narrated video...</div></div><div class="controls"><a href="/out/story-narrated.mp4" download class="control-btn disabled" id="linkNarrated">Download Narrated MP4</a></div></div></div></div></div>
+      </div>
+          </div>
+  </div></div>
+
+  <!-- Key Features Section -->
+  <section class="features-section">
+    <h2>Key Features</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🎯</div>
+        <h3>Smart Event Filtering</h3>
+        <p>Prioritizes goals & cards, excludes noise like routine fouls and corners</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Instagram Stories UX</h3>
+        <p>Familiar tap navigation, progress bars, and auto-advance timing</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎬</div>
+        <h3>Ken Burns Animation</h3>
+        <p>Dynamic zoom and pan effects make static images feel alive</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">✅</div>
+        <h3>Schema Validation</h3>
+        <p>JSON Schema validation ensures output correctness</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📝</div>
+        <h3>Dynamic Headlines</h3>
+        <p>Subheadlines adapt based on score differential</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⌨️</div>
+        <h3>Full Navigation</h3>
+        <p>Tap, swipe, keyboard arrows, and spacebar pause</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎥</div>
+        <h3>Video Export</h3>
+        <p>FFmpeg pipeline generates shareable MP4 videos automatically</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🖼️</div>
+        <h3>Image Export</h3>
+        <p>Puppeteer generates high-quality PNG screenshots for social media</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎙️</div>
+        <h3>AI Narrated Video</h3>
+        <p>Gemini AI writes commentary, ElevenLabs speaks it - fully automated</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tech Stack Section -->
+  <section class="tech-section">
+    <h2>Tech Stack</h2>
+    <div class="tech-badges">
+      <span class="tech-badge highlight">TypeScript</span>
+      <span class="tech-badge">Node.js</span>
+      <span class="tech-badge">Puppeteer</span>
+      <span class="tech-badge">FFmpeg</span>
+      <span class="tech-badge">Gemini AI</span>
+      <span class="tech-badge">ElevenLabs</span>
+      <span class="tech-badge">AJV Validation</span>
+      <span class="tech-badge">CSS Animations</span>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>
+      Built for Storyteller Hiring Task &bull;
+      <a href="viewer.html?file=decisions">Design Decisions</a> &bull;
+      <a href="viewer.html?file=ai-usage">AI Usage</a> &bull;
+      <a href="viewer.html?file=story">story.json</a>
+    </p>
+    <p style="margin-top: 12px;">
+      <a href="https://github.com/sallemiahmed/storyteller" target="_blank" style="display: inline-flex; align-items: center; gap: 6px;">
+        <svg height="20" width="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </p>
+  </footer>
+
+  <script>
+    const $=id=>document.getElementById(id);
+    let ws=null,hasCurrentData=false,isGenerating=false;
+    function toggleAccordion(id){const item=$(id);const wasOpen=item.classList.contains('open');document.querySelectorAll('.accordion-item').forEach(i=>i.classList.remove('open'));if(!wasOpen)item.classList.add('open');}
+    function updateBtn(){if(isGenerating)return;$('generateBtn').disabled=!hasCurrentData;$('btnText').textContent='Generate All';}
+    async function checkData(){try{const r=await fetch('../out/story.json');if(r.ok){const s=await r.json();hasCurrentData=true;$('currentDataStatus').className='ready';$('currentDataStatus').innerHTML='✅ '+(s.pages?.length||0)+' pages';$('jsonPreview').textContent=JSON.stringify(s,null,2);$('badgeStatic').textContent='Ready';$('badgeStatic').classList.add('ready');$('accStatic').classList.add('ready');$('linkStory').classList.remove('disabled');$('badgeKenBurns').textContent='Ready';$('badgeKenBurns').classList.add('ready');$('accKenBurns').classList.add('ready');}else{hasCurrentData=false;$('currentDataStatus').className='no-data';$('currentDataStatus').textContent='⚠️ No data';$('jsonPreview').textContent='No data';}}catch(e){hasCurrentData=false;$('currentDataStatus').className='no-data';$('currentDataStatus').textContent='❌ Error';$('jsonPreview').textContent='Error';}updateBtn();}
+        function connectWS(){const p=location.protocol==='https:'?'wss:':'ws:';ws=new WebSocket(p+'//'+location.host);ws.onopen=()=>{$('status').className='status connected';$('statusText').textContent='Connected';log('Connected','success');checkData();};ws.onclose=()=>{$('status').className='status disconnected';$('statusText').textContent='Disconnected';log('Disconnected','error');setTimeout(connectWS,3000);};ws.onerror=()=>log('WS error','error');ws.onmessage=e=>handleMsg(JSON.parse(e.data));}
+    function handleMsg(d){switch(d.type){case'progress':$('progressBar').style.width=d.progress+'%';$('progressText').textContent=d.message;log(d.message,'success');if(d.step==='story')enableOut('Static','linkStory');else if(d.step==='images'){enableOut('Images','linkImages');loadImgs();}else if(d.step==='video'){enableOut('Video','linkVideo');showVid();}else if(d.step==='narrated'){enableOut('Narrated','linkNarrated');showNar();}else if(d.step==='kenburns'){enableOut('KenBurns','linkKenBurns');showKenBurns();}break;case'complete':log('✨ '+d.message,'success');isGenerating=false;$('btnSpinner').style.display='none';updateBtn();$('previewStatic').src=$('previewStatic').src;$('previewKenBurns').src=$('previewKenBurns').src;hasCurrentData=true;checkData();break;case'error':log('❌ '+d.message,'error');isGenerating=false;$('btnSpinner').style.display='none';updateBtn();break;case'warning':log('⚠️ '+d.message,'warning');}}
+    function enableOut(n,l){$('badge'+n).textContent='Ready';$('badge'+n).classList.add('ready');$('acc'+n).classList.add('ready');$(l).classList.remove('disabled');}
+    const images=['../out/images/page-01-cover.png','../out/images/page-02-highlight.png','../out/images/page-03-highlight.png','../out/images/page-04-highlight.png','../out/images/page-05-highlight.png','../out/images/page-06-info.png','../out/images/page-07-info.png'];
+    let imgIndex=0;
+    function loadImgs(){imgIndex=0;updateImg();}
+    function updateImg(){$('currentImage').src=images[imgIndex]+'?'+Date.now();$('imageCounter').textContent=(imgIndex+1)+' / '+images.length;}
+    $('prevImage').onclick=()=>{imgIndex=(imgIndex-1+images.length)%images.length;updateImg();};
+    $('nextImage').onclick=()=>{imgIndex=(imgIndex+1)%images.length;updateImg();};
+    function showVid(){$('videoPlaceholder').style.display='none';$('videoPlayer').style.display='block';$('videoPlayer').src='../out/story.mp4?'+Date.now();}
+    function showNar(){$('narratedPlaceholder').style.display='none';$('narratedPlayer').style.display='block';$('narratedPlayer').src='../out/story-narrated.mp4?'+Date.now();}
+    function showKenBurns(){$('previewKenBurns').src=$('previewKenBurns').src;}
+    function log(m,t=''){const e=document.createElement('div');e.className='log-entry '+t;e.textContent='['+new Date().toLocaleTimeString()+'] '+m;$('logContainer').appendChild(e);$('logContainer').scrollTop=$('logContainer').scrollHeight;}
+    $('generateBtn').onclick=async()=>{isGenerating=true;$('generateBtn').disabled=true;$('btnText').textContent='Generating...';$('btnSpinner').style.display='block';$('progressSection').style.display='block';$('progressBar').style.width='0%';['Static','Images','Video','Narrated'].forEach(n=>{$('badge'+n).textContent='Processing...';$('badge'+n).classList.remove('ready');});try{const r=await fetch('/api/regenerate',{method:'POST'});log('Generating...','success');if(!r.ok)throw new Error((await r.json()).error||'Failed');log('Started...','success');}catch(e){log('Error: '+e.message,'error');isGenerating=false;$('btnSpinner').style.display='none';updateBtn();}};
+    connectWS();
+  </script>
+</body>
+</html>
