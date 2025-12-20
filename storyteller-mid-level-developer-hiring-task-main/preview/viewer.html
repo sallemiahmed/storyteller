@@ -105,7 +105,25 @@
       'story': { path: '/out/story.json', title: 'story.json', type: 'json' }
     };
 
+    function waitForLibraries() {
+      return new Promise((resolve) => {
+        const checkInterval = setInterval(() => {
+          if (typeof marked !== 'undefined' && typeof hljs !== 'undefined') {
+            clearInterval(checkInterval);
+            resolve();
+          }
+        }, 100);
+        // Timeout after 5 seconds
+        setTimeout(() => {
+          clearInterval(checkInterval);
+          resolve();
+        }, 5000);
+      });
+    }
+
     async function loadFile() {
+      await waitForLibraries();
+
       const config = files[file];
 
       if (!config) {
@@ -119,19 +137,28 @@
 
       try {
         const response = await fetch(config.path);
-        if (!response.ok) throw new Error('File not found');
+        if (!response.ok) throw new Error('File not found (HTTP ' + response.status + ')');
         const text = await response.text();
 
         if (config.type === 'markdown') {
-          document.getElementById('content').innerHTML = '<div class="markdown-content">' + marked.parse(text) + '</div>';
-          document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+          if (typeof marked === 'undefined') {
+            throw new Error('Markdown library not loaded');
+          }
+          const parsed = typeof marked.parse === 'function' ? marked.parse(text) : marked(text);
+          document.getElementById('content').innerHTML = '<div class="markdown-content">' + parsed + '</div>';
+          if (typeof hljs !== 'undefined') {
+            document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+          }
         } else if (config.type === 'json') {
           const formatted = JSON.stringify(JSON.parse(text), null, 2);
           document.getElementById('content').innerHTML = '<pre class="json-content"><code class="language-json">' + escapeHtml(formatted) + '</code></pre>';
-          hljs.highlightAll();
+          if (typeof hljs !== 'undefined') {
+            hljs.highlightAll();
+          }
         }
       } catch (e) {
-        document.getElementById('content').innerHTML = '<div class="error">Error loading file: ' + e.message + '</div>';
+        console.error('Error loading file:', e);
+        document.getElementById('content').innerHTML = '<div class="error">Error loading file: ' + e.message + '<br><br>Path: ' + config.path + '</div>';
       }
     }
 
@@ -139,7 +166,12 @@
       return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    loadFile();
+    // Load when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', loadFile);
+    } else {
+      loadFile();
+    }
   </script>
 </body>
 </html>
