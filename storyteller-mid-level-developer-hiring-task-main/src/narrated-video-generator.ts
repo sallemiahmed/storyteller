@@ -3,7 +3,11 @@
  * Combines Gemini AI commentary + ElevenLabs TTS + FFmpeg video
  */
 
-import 'dotenv/config';
+import * as dotenv from 'dotenv';
+import * as pathModule from 'path';
+
+// Load .env from root directory
+dotenv.config({ path: pathModule.join(__dirname, '..', '..', '.env') });
 import { execSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';

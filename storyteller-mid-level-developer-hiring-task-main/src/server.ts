@@ -3,7 +3,11 @@
  * Upload JSON → Generate all outputs with live progress
  */
 
-import 'dotenv/config';
+import * as dotenv from 'dotenv';
+import * as pathModule from 'path';
+
+// Load .env from root directory
+dotenv.config({ path: pathModule.join(__dirname, '..', '..', '.env') });
 import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
