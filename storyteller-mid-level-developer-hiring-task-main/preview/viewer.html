@@ -107,17 +107,20 @@
 
     function waitForLibraries() {
       return new Promise((resolve) => {
+        let elapsed = 0;
         const checkInterval = setInterval(() => {
+          elapsed += 100;
           if (typeof marked !== 'undefined' && typeof hljs !== 'undefined') {
             clearInterval(checkInterval);
+            console.log('Libraries loaded successfully');
+            resolve();
+          }
+          if (elapsed >= 10000) {
+            clearInterval(checkInterval);
+            console.warn('Library loading timeout - marked:', typeof marked, 'hljs:', typeof hljs);
             resolve();
           }
         }, 100);
-        // Timeout after 5 seconds
-        setTimeout(() => {
-          clearInterval(checkInterval);
-          resolve();
-        }, 5000);
       });
     }
 
@@ -136,18 +139,23 @@
       document.title = config.title + ' - Storyteller';
 
       try {
+        console.log('Fetching:', config.path);
         const response = await fetch(config.path);
+        console.log('Response status:', response.status);
         if (!response.ok) throw new Error('File not found (HTTP ' + response.status + ')');
         const text = await response.text();
+        console.log('File loaded, length:', text.length);
 
         if (config.type === 'markdown') {
           if (typeof marked === 'undefined') {
-            throw new Error('Markdown library not loaded');
-          }
-          const parsed = typeof marked.parse === 'function' ? marked.parse(text) : marked(text);
-          document.getElementById('content').innerHTML = '<div class="markdown-content">' + parsed + '</div>';
-          if (typeof hljs !== 'undefined') {
-            document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+            console.warn('Marked.js not loaded, showing raw markdown');
+            document.getElementById('content').innerHTML = '<pre class="markdown-content" style="white-space: pre-wrap;">' + escapeHtml(text) + '</pre>';
+          } else {
+            const parsed = typeof marked.parse === 'function' ? marked.parse(text) : marked(text);
+            document.getElementById('content').innerHTML = '<div class="markdown-content">' + parsed + '</div>';
+            if (typeof hljs !== 'undefined') {
+              document.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+            }
           }
         } else if (config.type === 'json') {
           const formatted = JSON.stringify(JSON.parse(text), null, 2);
@@ -156,9 +164,10 @@
             hljs.highlightAll();
           }
         }
+        console.log('Content rendered successfully');
       } catch (e) {
         console.error('Error loading file:', e);
-        document.getElementById('content').innerHTML = '<div class="error">Error loading file: ' + e.message + '<br><br>Path: ' + config.path + '</div>';
+        document.getElementById('content').innerHTML = '<div class="error">Error loading file: ' + e.message + '<br><br>Path: ' + config.path + '<br><br>Check browser console for details.</div>';
       }
     }
 
