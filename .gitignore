@@ -4,10 +4,11 @@ node_modules/
 # Build output
 dist/
 
-# Generated files
-out/
+# Generated files (allow story.json for demo)
 *.mp4
-storyteller-mid-level-developer-hiring-task-main/out/
+storyteller-mid-level-developer-hiring-task-main/out/*.png
+storyteller-mid-level-developer-hiring-task-main/out/images/
+storyteller-mid-level-developer-hiring-task-main/out/kling-clips/
 storyteller-mid-level-developer-hiring-task-main/dist/
 storyteller-mid-level-developer-hiring-task-main/node_modules/
 
@@ -29,3 +30,5 @@ temp_*/
 
 # Claude settings (optional, can include if needed)
 # .claude/
+
+.vercel
