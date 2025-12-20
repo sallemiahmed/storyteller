@@ -284,9 +284,9 @@ async function runGenerationPipeline() {
   }
 }
 
-// Serve upload page at root
+// Serve generate page at root
 app.get('/', (req, res) => {
-  res.redirect('/preview/generate.html');
+  res.sendFile(path.join(__dirname, '..', 'preview', 'generate.html'));
 });
 
 // Start server

@@ -15,8 +15,8 @@
     }
   ],
   "routes": [
-    { "src": "/", "dest": "/storyteller-mid-level-developer-hiring-task-main/preview/index.html" },
-    { "src": "/generate", "dest": "/storyteller-mid-level-developer-hiring-task-main/preview/generate.html" },
+    { "src": "/", "dest": "/storyteller-mid-level-developer-hiring-task-main/preview/generate.html" },
+    { "src": "/story", "dest": "/storyteller-mid-level-developer-hiring-task-main/preview/index.html" },
     { "src": "/kenburns", "dest": "/storyteller-mid-level-developer-hiring-task-main/preview/index-kenburns.html" },
     { "src": "/preview/(.*)", "dest": "/storyteller-mid-level-developer-hiring-task-main/preview/$1" },
     { "src": "/assets/(.*)", "dest": "/storyteller-mid-level-developer-hiring-task-main/assets/$1" },
