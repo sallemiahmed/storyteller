@@ -7,6 +7,8 @@ Transform raw sports match events into engaging Instagram Stories-style experien
 ![FFmpeg](https://img.shields.io/badge/FFmpeg-007808?style=flat&logo=ffmpeg&logoColor=white)
 ![Puppeteer](https://img.shields.io/badge/Puppeteer-40B5A4?style=flat&logo=puppeteer&logoColor=white)
 
+**Live Demo:** [https://storyteller-lovat.vercel.app/](https://storyteller-lovat.vercel.app/)
+
 ## Features
 
 ### Core Generation
@@ -161,6 +163,7 @@ ISC
 
 ## Links
 
+- [Live Demo](https://storyteller-lovat.vercel.app/)
 - [GitHub Repository](https://github.com/sallemiahmed/storyteller)
 - [Design Decisions](./DECISIONS.md)
 - [AI Usage Documentation](./AI_USAGE.md)
