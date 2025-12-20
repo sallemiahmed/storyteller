@@ -41,7 +41,8 @@ export class VideoGenerator {
       console.log('   Launching browser...');
       this.browser = await puppeteer.launch({
         headless: true,
-        args: ['--no-sandbox', '--disable-setuid-sandbox']
+        executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
+        args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
       });
       this.page = await this.browser.newPage();
       await this.page.setViewport({
